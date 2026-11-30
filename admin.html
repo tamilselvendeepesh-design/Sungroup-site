@@ -155,16 +155,68 @@
         .ts-quick { display: inline-flex; gap: 6px; flex-wrap: wrap; }
         .ts-quick .btn-edit { padding: 6px 10px; font-size: 0.75rem; }
 
-        @media (max-width: 760px) {
+        [hidden] { display: none !important; }
+        .nav-toggle { display: none; }
+        td.cell-actions { white-space: nowrap; }
+        td.cell-actions .btn-edit, td.cell-actions .btn-del { margin: 2px 2px 2px 0; }
+        /* Phones and tablets: the menu becomes a top bar with a Menu button. */
+        @media (max-width: 900px) {
             body { flex-direction: column; height: auto; overflow: auto; }
-            .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; padding: 0 8px 8px; }
-            .side-logo { width: calc(100% + 16px); margin: 0 -8px 6px; }
-            .nav-item { width: auto; flex: 1 1 auto; font-size: 0.8rem; padding: 8px 10px; }
-            #logoutBtn { margin-top: 2px !important; }
-            .page-title, .page-body { padding-left: 16px; padding-right: 16px; }
+            .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; padding: 0 10px; position: sticky; top: 0; z-index: 1500; border-right: 0; border-bottom: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,.06); overflow: visible; }
+            .side-logo { width: calc(100% + 20px); margin: 0 -10px; padding: 8px 12px; border-bottom: 3px solid var(--primary); display: flex; align-items: center; gap: 10px; text-align: left; }
+            .side-logo img { max-height: 34px; margin: 0; max-width: 46%; }
+            .side-logo small { display: none; }
+            .nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 9px 14px; min-height: 42px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--primary); font-weight: 700; font-size: 0.9rem; cursor: pointer; max-width: 52%; }
+            .nav-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .sidebar .nav-item { display: none; }
+            .sidebar.open { padding-bottom: 10px; }
+            .sidebar.open .nav-item { display: flex; width: calc(50% - 4px); margin: 4px 2px 0; font-size: 0.88rem; padding: 11px 12px; min-height: 44px; }
+            #logoutBtn { margin-top: 4px !important; }
+            .viewport { overflow: visible; }
+            .page-title { padding: 14px 16px; }
+            .page-title h1 { font-size: 1.2rem; }
+            .page-body { padding: 16px 16px 60px; }
             #batch-bar { left: 16px; right: 16px; flex-wrap: wrap; border-radius: 14px; }
-            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .stat-card h2 { font-size: 1.4rem; }
+            .card { padding: 16px; }
+        }
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .stat-card { padding: 12px 14px; }
+            .stat-card h2 { font-size: 1.35rem; }
+            .page-body { padding: 12px 12px 60px; }
+            .card { padding: 14px 12px; border-radius: 10px; }
+            input, select, textarea { font-size: 16px; } /* stops phones zooming in on tap */
+            .btn-edit, .btn-del, .btn-view { padding: 8px 12px; min-height: 38px; }
+            .report dl { grid-template-columns: 92px 1fr; }
+            .rm-item { grid-template-columns: 1fr 62px 62px 62px; gap: 6px; }
+            .modal { padding: 12px 8px; }
+            .modal-card { padding: 16px 14px; }
+            .card-head input, .card-head select { width: 100%; }
+            .ts-range input[type="date"] { width: 100%; }
+            .ts-range label { flex: 1 1 140px; }
+            #alert-toast { left: 12px; right: 12px; top: 12px; }
+            /* Tables become one card per row, each value labelled with its column (labels added by stackTables). */
+            table.stack thead { display: none; }
+            table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+            table.stack tr { border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px; margin-bottom: 10px; background: #fff; }
+            table.stack tbody tr:hover td { background: none; }
+            table.stack td { border: 0; padding: 6px 0 6px 38%; position: relative; min-height: 30px; font-size: 0.88rem; word-break: break-word; }
+            table.stack td::before { content: attr(data-label); position: absolute; left: 0; top: 7px; width: 35%; font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+            table.stack td.cell-title { padding-left: 0; font-weight: 700; font-size: 0.95rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 2px; }
+            table.stack td.cell-title::before, table.stack td.cell-actions::before, table.stack td[colspan]::before { display: none; }
+            table.stack td.cell-actions { padding-left: 0; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px dashed var(--border); margin-top: 4px; padding-top: 10px; }
+            table.stack td.cell-actions:empty { display: none; }
+            table.stack td[colspan] { padding-left: 0; }
+            table.stack td.cell-wide { padding-left: 0; padding-top: 24px; }
+            table.stack td.cell-wide::before { top: 6px; width: 100%; }
+            table.stack .pbar { min-width: 0; }
+            #dBlockBody td:nth-child(2) { min-width: 0; }
+            /* Time sheet on phones: drop T NO / COMP, keep the name visible while scrolling sideways. */
+            .ts-table { min-width: 640px; font-size: 0.8rem; }
+            .ts-table th:nth-child(2), .ts-table th:nth-child(3), .ts-table tbody tr:not(.ts-gap) td:nth-child(2), .ts-table tbody tr:not(.ts-gap) td:nth-child(3) { display: none; }
+            .ts-table th:nth-child(5), .ts-table tbody tr:not(.ts-gap) td:nth-child(5) { position: sticky; left: 0; background: #fff; z-index: 1; box-shadow: 2px 0 4px rgba(0,0,0,.08); }
+            .ts-table thead th:nth-child(5) { background: #eaf3fb; }
+            .ts-table tfoot td:first-child { text-align: left !important; }
         }
     </style>
 </head>
@@ -186,7 +238,9 @@
     </div>
 
     <nav class="sidebar" id="sidebar">
-        <div class="side-logo"><img src="logo.png" alt="Sungroup Engineering"><small>Admin Panel</small></div>
+        <div class="side-logo"><img src="logo.png" alt="Sungroup Engineering"><small>Admin Panel</small>
+            <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="sidebar" onclick="toggleNav()"><i class="fas fa-bars"></i> <span id="navCurrent">Dashboard</span></button>
+        </div>
         <button class="nav-item active" onclick="showTab('dash')"><i class="fas fa-chart-line"></i> Dashboard</button>
         <button class="nav-item" onclick="showTab('projects')"><i class="fas fa-ship"></i> Projects</button>
         <button class="nav-item" id="nav-reports" onclick="showTab('reports')"><i class="fas fa-clipboard-list"></i> Project Reports</button>
@@ -1514,6 +1568,16 @@
             document.getElementById('page-title').innerText = t;
             document.getElementById('page-sub').innerText = s;
             document.getElementById('viewport').scrollTop = 0;
+            // Phones / small tablets: show the tab name on the menu button, close the menu and go to the top.
+            document.getElementById('navCurrent').textContent = t;
+            if (document.getElementById('sidebar').classList.contains('open')) toggleNav(false);
+            if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo(0, 0);
+        };
+        window.toggleNav = (force) => {
+            const sb = document.getElementById('sidebar'), open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+            sb.classList.toggle('open', open);
+            document.getElementById('navToggle').setAttribute('aria-expanded', String(open));
+            document.querySelector('#navToggle i').className = open ? 'fas fa-times' : 'fas fa-bars';
         };
 
         // ---------- Hours worked ----------
@@ -1645,7 +1709,7 @@
                     return `<div class="item-line"><span>${esc(i.code)}. ${esc(i.name)} <span class="muted">(${fmtQty(i.qty)} ${esc(i.uom)})</span><br>${STAGES.map(st => `<span class="stage-chip">${st.label} <strong>${fmtQty(t[st.key])}</strong></span>`).join('')}${rw[i.code] ? `<span class="stage-chip rework-chip">🔧 Rework <strong>${fmtQty(rw[i.code])}</strong></span>` : ''}</span><span>${pbar(ip)}<span class="muted">${ip}%</span></span></div>`;
                 }).join('');
                 const rwNote = rw._lines ? `<div class="muted" style="margin-top:6px;">🔧 ${rw._lines} rework line${rw._lines > 1 ? 's' : ''} on this block${rw._block ? ` (${fmtQty(rw._block)} not tied to an item)` : ''}</div>` : '';
-                return `<tr><td><strong>${esc(b.no)}</strong></td><td><div style="white-space:pre-wrap">${esc(b.desc)}</div>${itemsHTML}${rwNote}</td><td>${pbar(bp[b.no])}<span class="muted">${pct(bp[b.no])}%</span></td><td>${last ? fmtDate(last.date) + '<br><span class="muted">' + esc(last.supervisorName || last.supervisor) + '</span>' : '<span class="muted">Never</span>'}${(() => { const bh = hoursOf(reports.filter(r => r.block === b.no)); return bh.n ? `<br><span class="muted"><i class="far fa-clock"></i> ${fmtHrs(bh.hours)} hrs · ${fmtHrs(bh.manHours)} man-hrs</span>` : ''; })()}</td><td><button class="btn-edit" onclick="editBlock(${jsArg(b.no)})">Edit</button> <button class="btn-del" onclick="deleteBlock(${jsArg(b.no)})">X</button></td></tr>`;
+                return `<tr><td><strong>${esc(b.no)}</strong></td><td><div style="white-space:pre-wrap">${esc(b.desc)}</div>${itemsHTML}${rwNote}</td><td>${pbar(bp[b.no])}<span class="muted">${pct(bp[b.no])}%</span></td><td>${last ? fmtDate(last.date) + '<br><span class="muted">' + esc(last.supervisorName || last.supervisor) + '</span>' : '<span class="muted">Never</span>'}${(() => { const n = reports.filter(r => r.block === b.no).length; return n ? `<br><span class="muted"><i class="far fa-file-alt"></i> ${n} report${n > 1 ? 's' : ''}</span>` : ''; })()}</td><td><button class="btn-edit" onclick="editBlock(${jsArg(b.no)})">Edit</button> <button class="btn-del" onclick="deleteBlock(${jsArg(b.no)})">X</button></td></tr>`;
             }).join('') : '<tr><td colspan="5" class="muted">No blocks yet. Add the first block above.</td></tr>';
             renderProjectAccess();
         }
@@ -1822,6 +1886,35 @@
             if (inp.form) { inp.form.addEventListener('submit', () => set(false)); inp.form.addEventListener('reset', () => set(false)); }
             wrap.appendChild(btn);
         });
+    </script>
+    <script>
+        // Phones: label every table cell with its column name so rows can show as cards (CSS: table.stack).
+        // The paper-style time sheet and the item editor keep their table layout.
+        (function () {
+            const SKIP = '.ts-table, .items-edit, .no-stack';
+            function stackTables() {
+                document.querySelectorAll('table').forEach(t => {
+                    if (t.matches(SKIP) || !t.tHead) return;
+                    t.classList.add('stack');
+                    const heads = [...t.tHead.rows[0].cells].map(c => c.textContent.trim());
+                    [...t.tBodies].forEach(tb => [...tb.rows].forEach(tr => {
+                        let col = 0;
+                        [...tr.cells].forEach((td, i) => {
+                            const label = heads[col] || '';
+                            if (td.dataset.label !== label) td.dataset.label = label;
+                            td.classList.toggle('cell-title', i === 0 && td.colSpan === 1);
+                            td.classList.toggle('cell-wide', /description|what changed|message|projects they|reason/i.test(label));
+                            td.classList.toggle('cell-actions', i > 0 && (/^actions?$/i.test(label) || (label === '' && td.colSpan === 1)));
+                            col += td.colSpan || 1;
+                        });
+                    }));
+                });
+            }
+            let queued = false;
+            const run = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; stackTables(); }); };
+            new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
+            run();
+        })();
     </script>
 </body>
 </html>
