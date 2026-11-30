@@ -26,7 +26,7 @@ const DEFAULTS = {
     },
     JHE: {
         name: 'Jaya Hitech Engineering Pte Ltd', prefix: 'JHE', logo: 'logo-jhe.png', docType: 'TAX INVOICE',
-        address: 'No 5, Soon Lee Street #05-41,\nPioneer Point,\nSingapore 627607',
+        address: 'No 5, Soon Lee Street, #06-41,\nPioneer Point,\nSingapore 627607',
         tel: '+65 62508450', hp: '+65 91854358', fax: '+65 62508454',
         emails: 'info@sungroupengg.com\ntamilselvan@sungroupengg.com', web: 'www.jayahitechengg.com', reg: '200006347G', gst: '200006347G',
         bankName: '', bankAccount: '', branchCode: '', swift: '', paynow: '', signatory: 'P.Tamilselvan', signatoryHp: '9185 4358', lastNo: 0
