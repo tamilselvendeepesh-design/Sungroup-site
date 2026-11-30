@@ -159,6 +159,51 @@
         #toast.err { background: var(--bad); }
 
         footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 0 30px; }
+
+        /* ---- phones and tablets ---- */
+        .top-flex > a { min-width: 0; flex-shrink: 1; }
+        .top-flex img { max-width: 100%; object-fit: contain; }
+        .user-box { flex-shrink: 0; }
+        .user-box .btn-link { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 6px; }
+        @media (max-width: 640px) {
+            .wrap { padding: 0 12px; }
+            .card { padding: 16px 14px; }
+            .page-title { padding: 16px 0; }
+            .page-title h1 { font-size: 19px; }
+            main { padding: 14px 0 40px; }
+            input, select, textarea { font-size: 16px; } /* stops phones zooming in on tap */
+            .btn { min-height: 44px; }
+            .btn-sm { padding: 9px 14px; font-size: 14px; }
+            .toolbar .btn { flex: 1 1 auto; }
+            .toolbar input[type=search] { flex-basis: 100%; }
+            .proj-grid { grid-template-columns: 1fr; }
+            .att-row { padding: 12px 4px; }
+            .att-who { flex: 1 1 100%; }
+            .att-opts { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+            .att-opt { padding: 11px 6px; font-size: 14px; text-align: center; }
+            .att-times { gap: 8px; }
+            .att-times label { flex: 1 1 90px; min-width: 0; }
+            .att-times label:has(select), .att-defaults label:has(select) { flex: 1 1 100%; }
+            .att-times select, .att-times input { flex: 1; width: 100%; min-width: 0; font-size: 16px; padding: 9px 8px; }
+            .att-defaults { align-items: stretch; }
+            .att-defaults > * { min-width: 0; max-width: 100%; }
+            .att-defaults label { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+            .att-defaults select { width: 100%; min-width: 0; font-size: 16px; text-overflow: ellipsis; }
+            .att-times select { text-overflow: ellipsis; }
+            .r-actions .btn-sm { flex: 1; }
+            .stage-tab { padding: 12px 4px; }
+            .range-row input[type=number] { width: 80px; }
+        }
+        @media (max-width: 520px) {
+            .top-flex img { height: 36px; }
+            #user-email { display: none; }
+            .user-box { gap: 2px; }
+            .user-box > .fa-user-circle { display: none; }
+            #logout-btn { color: var(--bad); }
+        }
+        @media (max-width: 360px) {
+            #logout-btn .lbl { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -168,7 +213,7 @@
             <div class="user-box" id="user-box" hidden>
                 <i class="fas fa-user-circle"></i><span id="user-email"></span>
                 <button class="btn-link" id="chpw-btn" title="Change password"><i class="fas fa-key"></i><span class="hide-sm"> Password</span></button>
-                <button class="btn-link" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                <button class="btn-link" id="logout-btn" aria-label="Logout"><i class="fas fa-sign-out-alt"></i><span class="lbl"> Logout</span></button>
             </div>
         </div>
     </header>
