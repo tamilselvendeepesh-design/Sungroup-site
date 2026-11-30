@@ -156,6 +156,18 @@
         .ts-quick .btn-edit { padding: 6px 10px; font-size: 0.75rem; }
 
         [hidden] { display: none !important; }
+        /* invoices — keep the admin table styles out of the printed invoice */
+        .inv-page td, .inv-page th { border-bottom-width: 0; padding: 0; font-size: inherit; background: none; text-transform: none; letter-spacing: normal; color: inherit; }
+        .inv-page tbody tr:hover td { background: none; }
+        .iv-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+        .iv-preview-col { position: sticky; top: 12px; }
+        #iv-preview-wrap { overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+        #iv-preview { width: 794px; transform-origin: 0 0; }
+        .iv-h { margin: 16px 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+        .iv-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px 2px; margin-bottom: 10px; background: #fafcfe; }
+        .iv-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .iv-amt { padding: 10px 0; font-weight: 700; }
+        @media (max-width: 1200px) { .iv-layout { grid-template-columns: 1fr; } .iv-preview-col { position: static; } }
         .nav-toggle { display: none; }
         td.cell-actions { white-space: nowrap; }
         td.cell-actions .btn-edit, td.cell-actions .btn-del { margin: 2px 2px 2px 0; }
@@ -249,6 +261,7 @@
         <button class="nav-item" onclick="showTab('equipment')"><i class="fas fa-tools"></i> Equipment</button>
         <button class="nav-item" onclick="showTab('attendance')"><i class="fas fa-calendar-check"></i> Attendance</button>
         <button class="nav-item" onclick="showTab('logs')"><i class="fas fa-history"></i> Report Logs</button>
+        <button class="nav-item" onclick="showTab('invoices')"><i class="fas fa-file-invoice-dollar"></i> Invoices</button>
         <button class="nav-item" onclick="showTab('leads')"><i class="fas fa-inbox"></i> Inquiries</button>
         <a class="nav-item" href="/project-report/" target="_blank" style="text-decoration:none;"><i class="fas fa-external-link-alt"></i> Supervisor Page</a>
         <button id="logoutBtn" class="nav-item" style="margin-top:auto; color:var(--danger);"><i class="fas fa-power-off"></i> Logout</button>
@@ -511,6 +524,95 @@
                 </div>
                 <table><thead><tr><th style="width:140px">When</th><th>Who</th><th>Action</th><th>Report</th><th style="width:34%">What Changed</th><th>Reason</th><th style="width:120px"></th></tr></thead><tbody id="logBody"></tbody></table>
             </div>
+        </div>
+
+        <!-- INVOICES (invoice.js) -->
+        <div id="tab-invoices" class="tab-content hidden">
+            <div class="card" id="iv-list-card">
+                <div class="card-head">
+                    <h3>Invoices</h3>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <select id="iv-filter"><option value="">All companies</option><option value="SGE">Sun Group Engineering</option><option value="JHE">Jaya Hitech Engineering</option><option value="SLM">Sky Land Marine</option></select>
+                        <input type="search" id="iv-search" placeholder="Search no. or client">
+                        <button class="btn-main" id="iv-new" style="width:auto; padding:9px 18px;"><i class="fas fa-plus"></i> New Invoice</button>
+                    </div>
+                </div>
+                <table><thead><tr><th>Invoice No</th><th>Company</th><th>To</th><th>Date</th><th>Total</th><th>Actions</th></tr></thead><tbody id="iv-body"></tbody></table>
+            </div>
+
+            <div id="iv-editor" hidden>
+                <div class="card-head" style="margin-bottom:12px;">
+                    <h3 id="iv-editor-title" style="margin:0;">New invoice</h3>
+                    <button class="btn-edit" id="iv-cancel"><i class="fas fa-arrow-left"></i> Back to list</button>
+                </div>
+                <div class="iv-layout">
+                    <form class="card iv-form" id="iv-form" onsubmit="return false;">
+                        <div class="grid-inputs">
+                            <div><label>Company</label><select id="iv-company"><option value="SGE">Sun Group Engineering</option><option value="JHE">Jaya Hitech Engineering</option><option value="SLM">Sky Land Marine</option></select></div>
+                            <div><label>Type</label><select id="iv-doctype"><option>TAX INVOICE</option><option>PROFORMA INVOICE</option><option>INVOICE</option><option>CREDIT NOTE</option><option>QUOTATION</option></select></div>
+                            <div><label>Invoice No</label><input id="iv-number" maxlength="40"></div>
+                            <div><label>Date</label><input type="date" id="iv-date"></div>
+                            <div><label>Payment</label><input id="iv-payment" placeholder="e.g. 60 days" maxlength="60"></div>
+                            <div><label>PO No</label><input id="iv-po" maxlength="60"></div>
+                            <div><label>PR No</label><input id="iv-pr" maxlength="60"></div>
+                            <div><label>Vessel Name</label><input id="iv-vessel" maxlength="80"></div>
+                            <div><label>Requestor</label><input id="iv-requestor" maxlength="80"></div>
+                            <div style="display:flex; align-items:flex-end;"><label class="leave-na" style="margin:0;"><input type="checkbox" id="iv-showgst"> Show our GST Reg. No</label></div>
+                        </div>
+                        <h4 class="iv-h">To</h4>
+                        <div class="grid-inputs">
+                            <div style="grid-column:1/-1;"><label>Company</label><input id="iv-to-name" list="iv-clients" maxlength="150" placeholder="e.g. West Pharmaceutical Services Singapore Pte Ltd"><datalist id="iv-clients"></datalist></div>
+                            <div style="grid-column:1/-1;"><label>Address</label><textarea id="iv-to-address" rows="2" maxlength="400"></textarea></div>
+                            <div><label>Tel</label><input id="iv-to-tel" maxlength="40"></div>
+                            <div><label>Fax</label><input id="iv-to-fax" maxlength="40"></div>
+                            <div><label>HP No</label><input id="iv-to-hp" maxlength="40"></div>
+                            <div><label>Attn</label><input id="iv-to-attn" maxlength="80"></div>
+                        </div>
+                        <h4 class="iv-h">Work</h4>
+                        <label>Opening lines</label><textarea id="iv-intro" rows="2" maxlength="1000" placeholder="Being Carryout Subcontract Work @ West&#10;From 01.10.2026 to 31.10.2026"></textarea>
+                        <div class="grid-inputs" style="margin-top:10px;">
+                            <div><label>Quantity column</label><select id="iv-qtylabel"><option>Hours</option><option>Qty</option><option>Days</option><option>Lot</option></select></div>
+                            <div style="display:flex; align-items:flex-end;"><label class="leave-na" style="margin:0;"><input type="checkbox" id="iv-numrows"> Show S No</label></div>
+                        </div>
+                        <details class="bulk-box" style="margin:4px 0 12px;">
+                            <summary><i class="fas fa-user-clock"></i> Add workers' hours from attendance</summary>
+                            <div class="grid-inputs" style="margin-top:10px;">
+                                <div style="grid-column:1/-1;"><label>Project</label><select id="iv-att-proj"></select></div>
+                                <div><label>From</label><input type="date" id="iv-att-from"></div>
+                                <div><label>To</label><input type="date" id="iv-att-to"></div>
+                                <div><label>Rate per hour ($)</label><input id="iv-att-rate" inputmode="decimal" placeholder="e.g. 22"></div>
+                            </div>
+                            <button type="button" class="btn-edit" id="iv-att-fill">Add lines</button> <span id="iv-att-msg" class="muted"></span>
+                        </details>
+                        <div id="iv-items"></div>
+                        <button type="button" class="btn-edit" id="iv-add-line" style="margin:4px 0 14px;"><i class="fas fa-plus"></i> Add line</button>
+                        <div class="grid-inputs">
+                            <div style="grid-column:1/-1;"><label>Reference line</label><input id="iv-ref" maxlength="300"></div>
+                            <div><label>Less discount ($)</label><input id="iv-discount" inputmode="decimal" placeholder="0.00"></div>
+                            <div><label>GST %</label><input id="iv-gst" type="number" min="0" max="100" step="0.5" value="9"></div>
+                        </div>
+                        <p id="iv-totals" style="margin:4px 0 10px;"></p>
+                        <p id="iv-msg" style="color:var(--primary); font-weight:600; min-height:1em; margin:0 0 8px;"></p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="button" class="btn-main" id="iv-save" style="width:auto; padding:10px 22px;"><i class="fas fa-save"></i> Save</button>
+                            <button type="button" class="btn-main" id="iv-save-pdf" style="width:auto; padding:10px 22px; background:var(--success);"><i class="fas fa-file-pdf"></i> Save &amp; Download PDF</button>
+                            <button type="button" class="btn-edit" id="iv-pdf">PDF only (don't save)</button>
+                        </div>
+                    </form>
+                    <div class="iv-preview-col">
+                        <div class="muted" style="margin-bottom:6px;"><i class="fas fa-eye"></i> Preview (A4, one page)</div>
+                        <div id="iv-preview-wrap"><div id="iv-preview"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <details class="card" style="margin-top:6px;">
+                <summary style="cursor:pointer; font-weight:700; color:var(--primary);"><i class="fas fa-building"></i> Company details &amp; bank details (printed on invoices)</summary>
+                <p class="muted" style="margin:10px 0;">Saved in the admin-only database, not in the website code. Bank details must be entered here once for each company.</p>
+                <div style="max-width:320px; margin-bottom:12px;"><label>Company</label><select id="co-key"><option value="SGE">Sun Group Engineering</option><option value="JHE">Jaya Hitech Engineering</option><option value="SLM">Sky Land Marine</option></select></div>
+                <div class="grid-inputs" id="co-fields"></div>
+                <button class="btn-main" id="co-save" style="width:auto; padding:10px 22px;">Save company details</button> <span id="co-msg" class="muted"></span>
+            </details>
         </div>
 
         <div id="tab-leads" class="tab-content hidden">
@@ -1562,7 +1664,8 @@
                 equipment: ['Equipment', 'Assets and where they are deployed.'],
                 attendance: ['Attendance', 'Attendance logs and PDF export.'],
                 logs: ['Report Logs', 'Every edit and deletion of a daily report: who, when, what changed and why.'],
-                leads: ['Inquiries', 'Messages from the website contact and careers forms.']
+                leads: ['Inquiries', 'Messages from the website contact and careers forms.'],
+                invoices: ['Invoices', 'Tax and proforma invoices for Sun Group Engineering, Jaya Hitech Engineering and Sky Land Marine.']
             };
             const [t, s] = titles[id] || ['', ''];
             document.getElementById('page-title').innerText = t;
@@ -1887,6 +1990,7 @@
             wrap.appendChild(btn);
         });
     </script>
+    <script type="module" src="invoice.js?v=20261201"></script>
     <script>
         // Phones: label every table cell with its column name so rows can show as cards (CSS: table.stack).
         // The paper-style time sheet and the item editor keep their table layout.
