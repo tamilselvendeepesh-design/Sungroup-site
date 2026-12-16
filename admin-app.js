@@ -356,6 +356,9 @@ const startLite = () => { baseShowTab('attendance'); mark('attendance'); history
 if (lite()) startLite();
 LITE.addEventListener('change', () => { document.body.classList.toggle('app-lite', lite()); if (lite() && !LITE_TABS.includes(current)) window.showTab('attendance'); else mark(current); });
 
+// Phones can't download anything: the buttons are hidden (admin-app.css) and the functions do nothing.
+['downloadTimesheetPDF', 'downloadTimesheetCSV', 'exportDailyPDF', 'exportProjectPDF', 'saveFile'].forEach(fn => { const base = window[fn]; window[fn] = (...a) => (lite() ? undefined : base(...a)); });
+
 // Long-press shortcuts on the app icon open a section directly (admin.html#attendance).
 const wanted = new URL(performance.getEntriesByType('navigation')[0]?.name || location.href).hash.slice(1);
 if (TABS.includes(wanted) && wanted !== 'detail') window.showTab(wanted);

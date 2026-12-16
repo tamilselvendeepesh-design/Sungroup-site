@@ -290,3 +290,5 @@ tbody tr:hover td { background: #f7fafd; }
 .app-lite.app-nav .ts-table tbody tr:not(.ts-gap)::after { display: none; }
 .app-lite.app-nav .ts-table tbody tr:not(.ts-gap) { padding-right: 2px; }
 .app-lite #dBlockBody tr td:nth-child(4) { padding-bottom: 8px; }
+.app-lite .app-day > .btn-main, .app-lite [onclick^="exportDailyPDF"], .app-lite [onclick^="exportProjectPDF"], .app-lite [onclick^="downloadTimesheet"] { display: none !important; }
+.app-lite :is(#projTableBody, #attendTableBody, #dBlockBody) td:last-child:not([colspan]) { display: none !important; }
