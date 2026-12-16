@@ -143,7 +143,8 @@
     // Section headings inside a block also come in word by word.
     var splitHeading = function (el) {
         var h = el.querySelector('.section-head h2, .cta-band h2, :scope > h2');
-        if (!h || !window.SplitText) return null;
+        // A heading in a section that is still hidden can't be measured, and splitting it would lose its spaces.
+        if (!h || !window.SplitText || !h.offsetParent) return null;
         return SplitText.create(h, { type: 'words', wordsClass: 'sw' }).words;
     };
     var gridItems = gsap.utils.toArray('.grid > .reveal, .stats-grid > .stat');
