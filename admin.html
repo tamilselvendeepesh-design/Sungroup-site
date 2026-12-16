@@ -700,12 +700,13 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, addDoc, collection, onSnapshot, deleteDoc, query, orderBy, getDocs, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { openDb, recentFrom, olderAttendance, forget } from "./db.js?v=1";
+        import { doc, getDoc, setDoc, addDoc, collection, onSnapshot, deleteDoc, query, orderBy, getDocs, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyCkND2Ip7G09rELaU-S9c0LXk1ffrFSc4g", authDomain: "sungroup-crm.firebaseapp.com", projectId: "sungroup-crm" };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db = openDb(app);
 
         let activeStaff = {};
 
@@ -780,7 +781,7 @@
             catch (e) { if (e.code === 'permission-denied') return false; throw e; } // no signal is not the same as no access
         }
 
-        let synced = false;
+        let synced = false, refreshOldAttendance = async () => {};
         const gateReady = () => document.getElementById('auth-gate').classList.remove('checking');
         setTimeout(gateReady, 10000); // never leave someone stuck on the logo
         onAuthStateChanged(auth, async user => {
@@ -798,7 +799,7 @@
             document.getElementById('sidebar').style.display = ok ? 'flex' : 'none';
             document.getElementById('viewport').style.display = ok ? 'block' : 'none';
             if (ok && !synced) { synced = true; startSync(); }
-            if (!user && synced) location.reload(); // drop live listeners after logout
+            if (!user && synced) { await forget(db); location.reload(); return; } // drop live listeners after logout
         });
 
         document.getElementById('loginBtn').onclick = () => {
@@ -883,9 +884,23 @@
                 document.getElementById('stat-eq').innerText = snap.size;
             });
 
-            onSnapshot(query(collection(db, "attendance_logs"), orderBy("date", "desc")), snap => {
-                attCache = snap.docs.map(d => ({ ...d.data(), _id: d.id })); renderDetail(); renderAttendance(); renderOverview(); renderManpower();
+            // Recent attendance is live; older records come from the device copy (see db.js).
+            let attRecent = null, attOld = null;
+            const mergeAttendance = () => {
+                if (!attRecent || !attOld) return; // wait for both, so totals are never half-counted
+                attCache = attRecent.concat(attOld).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+                renderDetail(); renderAttendance(); renderOverview(); renderManpower(); renderTimesheet();
+            };
+            const loadOld = async cacheOnly => {
+                try { attOld = (await olderAttendance(db, cacheOnly)).map(d => ({ ...d.data(), _id: d.id })); }
+                catch (e) { console.warn('Older attendance unavailable', e); attOld = attOld || []; }
+                mergeAttendance();
+            };
+            onSnapshot(query(collection(db, "attendance_logs"), where("date", ">=", recentFrom), orderBy("date", "desc")), snap => {
+                attRecent = snap.docs.map(d => ({ ...d.data(), _id: d.id })); mergeAttendance();
             });
+            loadOld(false);
+            refreshOldAttendance = () => loadOld(true);
 
             onSnapshot(collection(db, "leads"), snap => {
                 const b = document.getElementById('leadTableBody'); b.innerHTML = '';
@@ -2003,6 +2018,9 @@
             const day = document.getElementById('ovDate').value || localDate();
             savePDF(`<h2>Daily Project Reports — ${fmtDate(day)}</h2>` + pdfTable(sortReports(repCache.filter(r => r.date === day))), `Sungroup_Daily_Report_${day}.pdf`);
         };
+
+        // A change made here to an older record shows straight away.
+        ['saveAttEntry', 'deleteAttEntry', 'saveManpower', 'applyBatch', 'kill', 'resetAttendance'].forEach(fn => { const base = window[fn]; window[fn] = async (...a) => { await base(...a); await refreshOldAttendance(); }; });
     </script>
     <!-- Show/hide password: adds an eye button inside every password box on this page. -->
     <style>
@@ -2033,6 +2051,7 @@
             if (inp.form) { inp.form.addEventListener('submit', () => set(false)); inp.form.addEventListener('reset', () => set(false)); }
             wrap.appendChild(btn);
         });
+
     </script>
     <script type="module" src="invoice.js?v=20261216"></script>
     <script type="module" src="admin-app.js?v=20261220"></script>
