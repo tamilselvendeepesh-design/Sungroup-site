@@ -335,3 +335,8 @@ html.lenis { scroll-behavior: auto !important; }
 
 /* long email addresses wrap on small screens */
 .contact-card > div, .footer-contact li > span, .footer-contact li > a { min-width: 0; overflow-wrap: anywhere; }
+
+/* associate companies side by side */
+.partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.partner-grid .partner { align-items: flex-start; }
+@media (max-width: 860px) { .partner-grid { grid-template-columns: 1fr; } }
