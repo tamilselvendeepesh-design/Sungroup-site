@@ -40,6 +40,13 @@
 
         #alert-toast { position: fixed; top: 20px; right: 20px; background: var(--accent); color: white; padding: 15px 25px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.18); z-index: 10000; display: none; }
         #auth-gate { position: fixed; inset: 0; background: var(--dark); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+        /* While we check who is signed in, show only the logo; the form appears only when signed out. */
+        #auth-gate.checking .card { display: none; }
+        #auth-gate .gate-wait { display: none; }
+        #auth-gate.checking .gate-wait { display: block; width: 120px; height: 3px; border-radius: 3px; overflow: hidden; background: #dfe7ef; }
+        #auth-gate .gate-wait::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--primary); animation: gate-wait 1s ease-in-out infinite alternate; }
+        @keyframes gate-wait { to { transform: translateX(150%); } }
+        @media (prefers-reduced-motion: reduce) { #auth-gate .gate-wait::after { animation: none; width: 100%; } }
         #auth-gate .card { border-top: 4px solid var(--accent); }
         #auth-gate img { max-width: 300px; width: 80%; height: auto; margin-bottom: 18px; }
 
@@ -255,8 +262,9 @@
 
     <div id="alert-toast"><i class="fas fa-bell"></i> New Inquiry Received!</div>
 
-    <div id="auth-gate">
+    <div id="auth-gate" class="checking">
         <img src="logo.png" alt="Sungroup Engineering">
+        <div class="gate-wait" role="status" aria-label="Opening"></div>
         <div class="card" style="width: 100%; max-width: 380px;">
             <h2 style="margin-top:0;"><i class="fas fa-user-lock"></i> Admin Login</h2>
             <label for="email">Email</label>
@@ -769,17 +777,23 @@
         // Supervisors sign in at /project-report instead. Firestore rules enforce the same check server-side.
         async function isAdmin(user) {
             try { return (await getDoc(doc(db, "admins", (user.email || '').toLowerCase()))).exists(); }
-            catch (e) { return false; }
+            catch (e) { if (e.code === 'permission-denied') return false; throw e; } // no signal is not the same as no access
         }
 
         let synced = false;
+        const gateReady = () => document.getElementById('auth-gate').classList.remove('checking');
+        setTimeout(gateReady, 10000); // never leave someone stuck on the logo
         onAuthStateChanged(auth, async user => {
-            const ok = !!user && await isAdmin(user);
+            let ok = false;
+            try { ok = !!user && await isAdmin(user); }
+            catch (e) { gateReady(); document.getElementById('auth-error').textContent = 'Could not connect. Check your internet connection and refresh the page.'; return; }
             if (user && !ok) {
                 document.getElementById('auth-error').innerHTML = 'This account does not have admin access. Supervisors: please use <a href="/project-report/" style="color:var(--primary)">/project-report</a>.';
+                gateReady();
                 await signOut(auth);
                 return;
             }
+            if (!ok) gateReady();
             document.getElementById('auth-gate').style.display = ok ? 'none' : 'flex';
             document.getElementById('sidebar').style.display = ok ? 'flex' : 'none';
             document.getElementById('viewport').style.display = ok ? 'block' : 'none';
