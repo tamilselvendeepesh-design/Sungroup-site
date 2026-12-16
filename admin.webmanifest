@@ -15,7 +15,7 @@
   ],
   "shortcuts": [
     { "name": "Attendance", "url": "./admin.html#attendance", "icons": [{ "src": "app-icon-192.png", "sizes": "192x192" }] },
-    { "name": "Project Reports", "url": "./admin.html#reports", "icons": [{ "src": "app-icon-192.png", "sizes": "192x192" }] },
-    { "name": "Invoices", "url": "./admin.html#invoices", "icons": [{ "src": "app-icon-192.png", "sizes": "192x192" }] }
+    { "name": "Projects", "url": "./admin.html#projects", "icons": [{ "src": "app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Project Reports", "url": "./admin.html#reports", "icons": [{ "src": "app-icon-192.png", "sizes": "192x192" }] }
   ]
 }

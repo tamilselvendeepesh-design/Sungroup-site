@@ -7,9 +7,16 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 const baseShowTab = window.showTab;
 const TABS = ['dash', 'projects', 'reports', 'detail', 'supervisors', 'manpower', 'equipment', 'attendance', 'logs', 'invoices', 'leads'];
 
+// ---------- phones are view-only: attendance, projects and project reports. Everything else is on the PC (and tablet). ----------
+const LITE = matchMedia('(max-width: 640px), (pointer: coarse) and (max-height: 500px)');
+const LITE_TABS = ['attendance', 'projects', 'reports', 'detail'];
+const LITE_HINT = { attendance: 'Who worked, where and for how long.', projects: 'Tap a project to see its reports and progress.', reports: 'What each supervisor sent in for the day.', detail: 'Daily reports and work items.' };
+const lite = () => LITE.matches;
+document.body.classList.toggle('app-lite', lite());
+
 // ---------- bottom bar, More sheet, refresh button ----------
 const bar = make('nav', 'app-bar'); bar.setAttribute('aria-label', 'Main');
-bar.innerHTML = [['dash', 'fa-house', 'Home'], ['attendance', 'fa-calendar-check', 'Attendance'], ['reports', 'fa-clipboard-list', 'Reports'], ['manpower', 'fa-users', 'Manpower'], ['more', 'fa-ellipsis', 'More']]
+bar.innerHTML = [['dash', 'fa-house', 'Home'], ['attendance', 'fa-calendar-check', 'Attendance'], ['projects', 'fa-ship', 'Projects'], ['reports', 'fa-clipboard-list', 'Reports'], ['manpower', 'fa-users', 'Manpower'], ['more', 'fa-ellipsis', 'More']]
     .map(([id, ic, t]) => `<button type="button" data-tab="${id}"><i class="fas ${ic}"></i>${t}</button>`).join('');
 const sheet = make('div', 'app-sheet');
 sheet.innerHTML = `<div class="app-sheet-card" role="dialog" aria-label="More"><div class="app-sheet-head"><strong>More</strong><button type="button" class="btn-edit" data-x>Close</button></div><div class="app-sheet-grid">`
@@ -19,7 +26,10 @@ sheet.innerHTML = `<div class="app-sheet-card" role="dialog" aria-label="More"><
 document.body.append(bar, sheet);
 const refreshBtn = make('button', 'app-refresh', '<i class="fas fa-rotate-right"></i>');
 refreshBtn.type = 'button'; refreshBtn.title = 'Refresh'; refreshBtn.setAttribute('aria-label', 'Refresh');
-document.querySelector('.side-logo').appendChild(refreshBtn);
+const outBtn = make('button', 'app-refresh app-out', '<i class="fas fa-power-off"></i>');
+outBtn.type = 'button'; outBtn.title = 'Log out'; outBtn.setAttribute('aria-label', 'Log out');
+outBtn.onclick = () => { if (confirm('Log out?')) $('logoutBtn').click(); };
+document.querySelector('.side-logo').append(refreshBtn, outBtn);
 
 // Hidden on the sign-in screen, like the rest of the panel.
 const gate = $('auth-gate');
@@ -59,12 +69,14 @@ const closeOverlay = o => { o.was = false; o.close(); };
 
 function mark(id) {
     current = id;
-    const nav = id === 'detail' ? 'reports' : id;
+    const nav = id === 'detail' ? (lite() ? 'projects' : 'reports') : id;
     document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.toggle('active', (n.getAttribute('onclick') || '').includes(`'${nav}'`)));
-    const onBar = !!bar.querySelector(`[data-tab="${nav}"]`);
+    const onBar = !!bar.querySelector(`[data-tab="${nav}"]`)?.offsetParent;
+    if (lite() && LITE_HINT[id]) $('page-sub').textContent = LITE_HINT[id];
     bar.querySelectorAll('button').forEach(b => { const on = b.dataset.tab === (onBar ? nav : 'more'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 window.showTab = (id, btn) => {
+    if (lite() && !LITE_TABS.includes(id)) id = 'attendance';
     if (!leaveOk()) return;
     const open = overlays.filter(o => o.open());
     open.forEach(closeOverlay);
@@ -224,6 +236,7 @@ const words = () => document.querySelectorAll('button.btn-del').forEach(b => { i
 new MutationObserver(words).observe(document.querySelector('.page-body'), { childList: true, subtree: true }); words();
 document.querySelector('.page-body').addEventListener('click', e => {
     if (e.target.closest('button, a, input, select, textarea, label, summary') || String(getSelection())) return;
+    if (lite() && !e.target.closest('#projTableBody, #ovTableBody')) return; // phones only look
     const tr = e.target.closest('#dashProjBody tr, #projTableBody tr, #ovTableBody tr, #manTableBody tr, #eqTableBody tr, #iv-body tr, .ts-table tbody tr');
     const b = tr && (tr.querySelector('[onclick*="viewProject"]') || tr.querySelector('.btn-edit')); if (b) b.click();
 });
@@ -301,7 +314,7 @@ function find() {
     found.forEach(([ic, t, s, fn], i) => { const b = make('button', i ? '' : 'on', `<i class="fas ${ic}"></i>`); b.type = 'button'; b.append(Object.assign(make('strong'), { textContent: t }), Object.assign(make('span'), { textContent: s })); b.onclick = () => pick(i); hits.append(b); });
 }
 const pick = i => { const f = found[i]; if (f) { finderO.was = false; finder.classList.remove('open'); if (history.state?.over) history.replaceState({ tab: current, detail }, ''); f[3](); } };
-const openFinder = () => { if (!document.body.classList.contains('app-nav') || overlays.some(o => o.open())) return; fi.value = ''; find(); finder.classList.add('open'); fi.focus(); };
+const openFinder = () => { if (lite() || !document.body.classList.contains('app-nav') || overlays.some(o => o.open())) return; fi.value = ''; find(); finder.classList.add('open'); fi.focus(); };
 fi.oninput = find;
 fi.onkeydown = e => {
     if (e.key === 'Enter') { e.preventDefault(); pick(at); }
@@ -331,6 +344,17 @@ window.saveFile = (blob, name) => {
     x.onclick = () => box.remove();
     row.append(go, x); box.append(p, row); document.body.appendChild(box);
 };
+
+// The block list on a phone shows the blocks, not the form above them.
+{ let n = $('dBlockBody').closest('table').previousElementSibling; while (n && n.tagName !== 'SUMMARY') { n.classList.add('app-pc'); n = n.previousElementSibling; } }
+['dAccessList', 'dManBody', 'dEqBody', 'dAttBody', 'ovTableBody'].forEach(id => $(id).closest('.card').classList.add('app-pc'));
+reset?.closest('.card').classList.add('app-pc'); document.querySelector('.app-range').classList.add('app-pc');
+const backBtn = document.querySelector('#tab-detail > .btn-edit');
+const baseBack = backBtn.onclick; backBtn.onclick = e => (lite() ? window.showTab('projects') : baseBack.call(backBtn, e));
+// On a phone there is no home screen: open on today's attendance.
+const startLite = () => { baseShowTab('attendance'); mark('attendance'); history.replaceState({ tab: 'attendance', detail: null }, ''); };
+if (lite()) startLite();
+LITE.addEventListener('change', () => { document.body.classList.toggle('app-lite', lite()); if (lite() && !LITE_TABS.includes(current)) window.showTab('attendance'); else mark(current); });
 
 // Long-press shortcuts on the app icon open a section directly (admin.html#attendance).
 const wanted = new URL(performance.getEntriesByType('navigation')[0]?.name || location.href).hash.slice(1);

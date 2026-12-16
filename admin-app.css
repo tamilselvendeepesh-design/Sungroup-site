@@ -272,3 +272,21 @@ tbody tr:hover td { background: #f7fafd; }
     .app-fold[open] > summary::after { transform: rotate(90deg); }
 }
 .app-more { border-top: 1px solid #edf1f5; padding-top: 4px; } @media (max-width: 640px) { .iv-form .grid-inputs { grid-template-columns: 1fr; } .iv-form [id^="iv-save"], .iv-form #iv-pdf { width: 100% !important; min-height: 48px; } }
+
+/* ================= phones: look only (attendance, projects, reports) ================= */
+.app-out { margin-left: 8px !important; color: var(--danger) !important; }
+.app-out { display: none !important; }
+.app-lite.app-nav .app-out { display: grid !important; }
+.app-bar [data-tab="projects"] { display: none; }
+.app-lite.app-nav .app-bar { grid-template-columns: repeat(3, 1fr); }
+.app-lite .app-bar [data-tab="projects"] { display: flex; }
+.app-lite .app-bar :is([data-tab="dash"], [data-tab="manpower"], [data-tab="more"]) { display: none; }
+.app-lite .app-bar button { min-height: 58px; font-size: .84rem; }
+.app-lite .app-bar i { font-size: 1.35rem; }
+.app-lite.app-nav .app-ask, .app-lite .app-add, .app-lite .app-pc, .app-lite .btn-pass, .app-lite .btn-del, .app-lite #d-badges + .btn-edit,
+.app-lite .report .btn-edit, .app-lite .ts-table .btn-edit, .app-lite td.cell-actions, .app-lite .app-day > .btn-main + .btn-edit { display: none !important; }
+.app-lite .app-day > .btn-main { grid-column: 1 / -1 !important; }
+.app-lite .ts-table tbody tr { cursor: default !important; }
+.app-lite.app-nav .ts-table tbody tr:not(.ts-gap)::after { display: none; }
+.app-lite.app-nav .ts-table tbody tr:not(.ts-gap) { padding-right: 2px; }
+.app-lite #dBlockBody tr td:nth-child(4) { padding-bottom: 8px; }
