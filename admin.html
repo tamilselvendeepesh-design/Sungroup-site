@@ -2,8 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>TITAN ERP | Sungroup Engineering</title>
+    <!-- Home-screen app (phones): see admin.webmanifest, admin-app.css, admin-app.js -->
+    <link rel="manifest" href="admin.webmanifest">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="app-icon-180.png">
+    <meta name="theme-color" content="#1e73be">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SGE Admin">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script>
+        // Every PDF / Excel file goes through here. admin-app.js replaces it inside the home-screen app,
+        // where a normal browser download may not work.
+        window.saveFile = function (blob, name) {
+            var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        };
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
@@ -231,6 +248,7 @@
             .ts-table tfoot td:first-child { text-align: left !important; }
         }
     </style>
+    <link rel="stylesheet" href="admin-app.css?v=20261216">
 </head>
 <body>
 
@@ -287,8 +305,8 @@
         <div id="tab-dash" class="tab-content">
             <div class="stats-grid">
                 <div class="stat-card"><h2><span id="stat-proj">0</span></h2><p>Live Projects</p></div>
-                <div class="stat-card" style="border-top-color:var(--success)"><h2><span id="stat-onsite">0</span></h2><p>Staff On-Site</p></div>
-                <div class="stat-card" style="border-top-color:var(--accent)"><h2><span id="stat-standby">0</span></h2><p>At HQ</p></div>
+                <div class="stat-card" style="border-top-color:var(--success)"><h2><span id="stat-onsite">0</span></h2><p>Working Today</p></div>
+                <div class="stat-card" style="border-top-color:var(--accent)"><h2><span id="stat-standby">0</span></h2><p>Not Marked Today</p></div>
                 <div class="stat-card" style="border-top-color:#8e44ad"><h2><span id="stat-eq">0</span></h2><p>Assets</p></div>
                 <div class="stat-card" style="border-top-color:var(--primary-dark)"><h2><span id="stat-avg">0%</span></h2><p>Avg. Project Completion</p></div>
                 <div class="stat-card" style="border-top-color:#16a085"><h2><span id="stat-hours">0</span></h2><p>Man-hours (active projects, from attendance)<br><span id="stat-manhours" style="font-weight:400;">0 man-days</span></p></div>
@@ -301,8 +319,8 @@
                 <table><thead><tr><th>Project</th><th style="width:20%">Completion</th><th>Status</th><th>Man-hours</th><th>Reports</th><th>Last Report</th><th></th></tr></thead><tbody id="dashProjBody"></tbody></table>
             </div>
             <div class="card">
-                <h3>Current HQ / Standby</h3>
-                <table><thead><tr><th>Name</th><th>Status</th></tr></thead><tbody id="dashStandbyBody"></tbody></table>
+                <h3>Not Marked Today</h3>
+                <table><thead><tr><th>Name</th><th>Location / Team</th></tr></thead><tbody id="dashStandbyBody"></tbody></table>
             </div>
         </div>
 
@@ -771,6 +789,7 @@
             signInWithEmailAndPassword(auth, document.getElementById('email').value.trim(), document.getElementById('pass').value)
                 .catch(() => document.getElementById('auth-error').textContent = 'Incorrect email or key.');
         };
+        document.getElementById('pass').onkeydown = e => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); };
         document.getElementById('logoutBtn').onclick = () => signOut(auth);
 
         function startSync() {
@@ -864,9 +883,10 @@
             let onsite = 0, standby = 0, dash = '';
             const list = manCache.slice().sort((x, y) => String(x.location || '~').localeCompare(String(y.location || '~')) || String(x.name).localeCompare(String(y.name)));
             b.innerHTML = list.map(m => {
-                if (m.status === 'On-Site') onsite++;
-                if (m.assignedTo === 'HQ' || m.status === 'Standby') { standby++; dash += `<tr><td>${esc(m.name)}</td><td>${esc(m.status)}</td></tr>`; }
                 const t = attCache.find(l => l.name === m.name && l.date === today);
+                // Dashboard counts follow today's attendance.
+                if (t && t.status === 'On-Site') onsite++;
+                if (!t && !leaveOn(m, today)) { standby++; dash += `<tr><td>${esc(m.name)}</td><td>${esc(m.location || '')}</td></tr>`; }
                 let todayCell = t ? `${esc(t.status)}${t.project && t.project !== 'HQ' ? ' · ' + esc(t.project) : ''}${t.markedBy ? `<br><span class="muted" style="font-size:.75rem">by ${esc(t.markedBy)}</span>` : ''}` : (leaveOn(m, today) ? '' : '<span class="muted">Not marked</span>');
                 if (m.leave && m.leave.start && (!m.leave.end || m.leave.end >= today)) todayCell += `${todayCell ? '<br>' : ''}<span class="leave-tag"><i class="fas fa-plane"></i> Home Leave</span> <span class="muted" style="font-size:.75rem">${esc(fmtDate(m.leave.start))} – ${m.leave.end ? esc(fmtDate(m.leave.end)) : 'NA'}</span>`;
                 return `<tr><td>${esc(m.name)}</td><td>${esc(finCache[m._id] || '')}</td><td>${esc(m.location || '')}${m.officeOnly ? '<br><span class="muted" style="font-size:.75rem"><i class="fas fa-eye-slash"></i> Hidden from supervisors</span>' : ''}</td><td>${todayCell}</td><td><button onclick="window.editMan(${jsArg(m._id)})" class="btn-edit">Edit</button><button onclick="window.kill('manpower',${jsArg(m._id)})" class="btn-del">X</button></td></tr>`;
@@ -1080,7 +1100,7 @@
                     <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin:0;">
                         <colgroup>${cols.map(w => `<col style="width:${w}%;">`).join('')}</colgroup>
                         <tr><td colspan="9" ${head('font-size:18px; line-height:26px; height:26px; padding:3px;')}>Sun Group Engineering Pte Ltd</td></tr>
-                        <tr><td ${head()}></td><td colspan="4" ${head('font-size:11px;')}>Daily Manpower Plan Time Sheet</td><td ${head('font-size:11px;')}>Date :</td><td ${head('font-size:11px;')}>${esc(longDate(date))}</td><td ${head('font-size:11px;')}>Timing</td><td ${head('font-size:11px;')}>W.hrs</td></tr>
+                        <tr><td ${head()}></td><td colspan="4" ${head('font-size:11px;')}>Daily Manpower Plan Time Sheet</td><td ${head('font-size:11px;')}>Date :</td><td ${head('font-size:9.5px; padding:1px;')}>${esc(longDate(date))}</td><td ${head('font-size:11px;')}>Timing</td><td ${head('font-size:11px;')}>W.hrs</td></tr>
                         <tr><td ${head()}>SGE/NO</td><td ${head()}>T NO</td><td ${head()}>COMP</td><td ${head()}>FIN No</td><td ${head()}>Name</td><td ${head()}>Location</td><td ${head()}>Project Name</td><td ${head()}>IN-OUT</td><td ${head()}></td></tr>
                         ${body || `<tr><td colspan="9" ${cell('text-align:center;')}>No staff on the list.</td></tr>`}
                     </table>
@@ -1091,11 +1111,20 @@
             const wrap = document.createElement('div'); wrap.style.display = 'none';
             const el = document.createElement('div');
             el.style.cssText = 'width:100%; background:#fff;';
-            el.innerHTML = pages.join('<div class="html2pdf__page-break"></div>');
             wrap.appendChild(el); document.body.appendChild(wrap);
             const name = days.length > 1 ? `Timesheet_${days[0]}_to_${days[days.length - 1]}.pdf` : `Timesheet_${days[0]}.pdf`;
             try {
-                await html2pdf().from(el).set({ margin: [0.35, 0.2], filename: name, pagebreak: { mode: ['legacy'] }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } }).save();
+                // One day at a time: a long range drawn as a single picture is too big for phones.
+                const opt = { margin: [0.35, 0.2], filename: name, pagebreak: { mode: ['legacy'] }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
+                let worker = html2pdf().set(opt);
+                for (let i = 0; i < pages.length; i++) {
+                    el.innerHTML = pages[i];
+                    if (i) worker = worker.get('pdf').then(pdf => { pdf.addPage(); });
+                    worker = worker.from(el).toContainer().toCanvas().toPdf();
+                    await worker;
+                }
+                const blob = await worker.outputPdf('blob');
+                window.saveFile(blob, name);
             } finally { wrap.remove(); }
         };
         // ----- Excel (CSV): one row per person per day -----
@@ -1109,9 +1138,7 @@
                 lines.push([date, '', '', '', '', '', '', '', '', '', '', 'Total', hrs1(ts.total), '', ''].map(q).join(','));
             });
             const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-            a.download = days.length > 1 ? `Timesheet_${days[0]}_to_${days[days.length - 1]}.csv` : `Timesheet_${days[0]}.csv`;
-            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            window.saveFile(blob, days.length > 1 ? `Timesheet_${days[0]}_to_${days[days.length - 1]}.csv` : `Timesheet_${days[0]}.csv`);
         };
 
         // ----- edit one person's entry for one day -----
@@ -1941,13 +1968,13 @@
 
         // ---------- PDF exports ----------
         const pdfCell = 'border:1px solid #ddd;padding:6px;vertical-align:top;font-size:11px;white-space:pre-wrap;';
-        const pdfTable = list => `<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#eee">
+        const pdfTable = list => `<table class="no-stack" style="width:100%;border-collapse:collapse;"><thead><tr style="background:#eee">
             <th style="${pdfCell}">Date</th><th style="${pdfCell}">Project</th><th style="${pdfCell}">Block</th><th style="${pdfCell}">%</th><th style="${pdfCell}">Status</th><th style="${pdfCell}">Work Done</th><th style="${pdfCell}">Manpower</th><th style="${pdfCell}">Issues</th><th style="${pdfCell}">Supervisor</th></tr></thead><tbody>` +
             list.map(r => `<tr><td style="${pdfCell}">${esc(r.date)}</td><td style="${pdfCell}">${esc(r.projectName)}</td><td style="${pdfCell}">${esc(r.block === 'REWORK' ? 'Rework' : (r.block || ''))}</td><td style="${pdfCell}">${pct(r.progress)}%</td><td style="${pdfCell}">${esc(r.health)}</td><td style="${pdfCell}">${esc([r.workDone, ...qtyLines(r)].filter(Boolean).join('\n'))}</td><td style="${pdfCell}">${crewLine(r).replace(/<[^>]+>/g, '')}</td><td style="${pdfCell}">${esc(r.issues)}</td><td style="${pdfCell}">${esc(r.supervisorName || r.supervisor)}</td></tr>`).join('') + '</tbody></table>';
         function savePDF(html, filename) {
             document.getElementById('pdf-content').innerHTML = html;
             const el = document.getElementById('pdf-export-container'); el.style.display = 'block';
-            html2pdf().from(el).set({ margin: 0.4, filename, jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' } }).save().then(() => el.style.display = 'none');
+            html2pdf().from(el).set({ margin: 0.4, filename, jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' } }).outputPdf('blob').then(b => { el.style.display = 'none'; window.saveFile(b, filename); });
         }
         window.exportProjectPDF = () => {
             const p = projCache[detailId]; if (!p) return;
@@ -1990,7 +2017,8 @@
             wrap.appendChild(btn);
         });
     </script>
-    <script type="module" src="invoice.js?v=20261202"></script>
+    <script type="module" src="invoice.js?v=20261216"></script>
+    <script type="module" src="admin-app.js?v=20261216"></script>
     <script>
         // Phones: label every table cell with its column name so rows can show as cards (CSS: table.stack).
         // The paper-style time sheet and the item editor keep their table layout.

@@ -1,0 +1,79 @@
+/* Admin panel: easier phone use + home-screen app. Loaded after the page's own styles.
+   Bottom-bar rules need body.app-nav, which admin-app.js sets, so the old menu still works without it. */
+.app-bar, .app-sheet { display: none; }
+
+/* quick actions on the dashboard */
+.app-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.app-quick button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); font-weight: 600; font-size: .9rem; text-align: left; cursor: pointer; }
+.app-quick button:hover { border-color: var(--primary); }
+.app-quick i { color: var(--primary); width: 20px; text-align: center; font-size: 1.05rem; }
+
+/* list first, form on demand */
+.app-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; padding: 11px 20px; margin-bottom: 14px; }
+.app-form-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.app-form-head h3 { margin: 0; }
+.app-find { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.app-find input { flex: 1; min-width: 0; }
+.app-find span { white-space: nowrap; }
+.app-fold > summary { cursor: pointer; font-weight: 700; color: var(--primary); padding: 4px 0; min-height: 32px; }
+.app-fold[open] > summary { margin-bottom: 10px; }
+.app-fold > h3 { display: none; }
+
+.app-refresh { display: none; }
+.app-file { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; z-index: 3000; background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 12px; padding: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.28); }
+.app-file p { margin: 0 0 10px; word-break: break-word; }
+.app-file div { display: flex; gap: 10px; }
+.app-file .btn-main { flex: 1; }
+
+@media (max-width: 900px) {
+    .app-nav .nav-toggle { display: none; }
+    .app-nav .app-refresh { display: grid; place-items: center; margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--primary); font-size: 1rem; cursor: pointer; }
+    .app-nav .page-title { padding: 10px 16px; border-top-width: 3px; }
+    .app-nav .page-title p { display: none; }
+    .app-nav .page-body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .app-nav #batch-bar { bottom: calc(78px + env(safe-area-inset-bottom)); }
+    .modal { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+    .app-nav .app-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1400; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -3px 14px rgba(0,0,0,.07); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+    .app-bar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; border: 0; background: none; color: var(--muted); font-size: .72rem; font-weight: 600; border-radius: 10px; cursor: pointer; }
+    .app-bar i { font-size: 1.2rem; }
+    .app-bar button.on { color: var(--primary); background: #eaf3fb; }
+
+    .app-nav .app-sheet.open { display: flex; position: fixed; inset: 0; z-index: 1900; background: rgba(20,30,45,.45); align-items: flex-end; }
+    .app-sheet-card { width: 100%; max-height: 85vh; overflow-y: auto; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .app-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .app-sheet-head strong { font-size: 1.05rem; }
+    .app-sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .app-sheet-grid > * { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: #f8fafc; color: var(--text); font-size: .92rem; font-weight: 600; text-decoration: none; text-align: left; cursor: pointer; }
+    .app-sheet-grid i { color: var(--primary); width: 20px; text-align: center; }
+    .app-sheet-grid .out, .app-sheet-grid .out i { color: var(--danger); }
+}
+
+@media (max-width: 640px) {
+    .app-add { width: 100%; min-height: 48px; }
+    .app-quick { grid-template-columns: 1fr 1fr; }
+    .btn-main { min-height: 46px; }
+    /* Daily time sheet: one compact row per person instead of a sideways-scrolling sheet (PDF / Excel unchanged). */
+    .app-nav .ts-table { min-width: 0; display: block; }
+    .app-nav .ts-table thead { display: none; }
+    .app-nav .ts-table tbody, .app-nav .ts-table tfoot { display: block; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name time edit" "loc hrs edit" "proj proj proj"; gap: 2px 10px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td { display: block; border: 0; padding: 0; white-space: normal; background: none; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(-n+4) { display: none; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(5) { grid-area: name; position: static; box-shadow: none; font-weight: 700; font-size: .92rem; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(6) { grid-area: loc; color: var(--muted); font-size: .78rem; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(7) { grid-area: proj; color: var(--muted); font-size: .78rem; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(7):empty { display: none; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(8) { grid-area: time; text-align: right; font-weight: 600; font-size: .88rem; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(9) { grid-area: hrs; font-size: .78rem; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(9)::after { content: " hrs"; }
+    .app-nav .ts-table tbody tr:not(.ts-gap) td:nth-child(10) { grid-area: edit; }
+    .app-nav .ts-table .btn-edit { min-height: 44px; padding: 8px 14px; font-size: .85rem; }
+    .app-nav .ts-table tr.ts-gap { display: block; }
+    .app-nav .ts-table tr.ts-gap td { display: block; }
+    .app-nav .ts-table tfoot tr { display: flex; justify-content: space-between; padding: 12px 4px; }
+    .app-nav .ts-table tfoot td { border: 0; background: none; padding: 0; }
+}
+/* the A4 preview must shrink to the screen, not widen it */
+@media (max-width: 1200px) { .iv-layout { grid-template-columns: minmax(0, 1fr); } }
+.app-range { margin-top: 12px; } .app-range .ts-range { margin-top: 0; }

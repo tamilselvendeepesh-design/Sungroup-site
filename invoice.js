@@ -259,12 +259,13 @@ async function downloadPdf(inv) {
     const el = document.createElement('div'); el.innerHTML = invoiceHtml(inv);
     wrap.appendChild(el); document.body.appendChild(wrap);
     try {
-        await html2pdf().from(el.firstElementChild).set({
-            margin: 0, filename: `${String(inv.number || 'Invoice').replace(/[\\/:*?"<>|]+/g, '-')}.pdf`,
+        const blob = await html2pdf().from(el.firstElementChild).set({
+            margin: 0,
             image: { type: 'jpeg', quality: 0.96 },
             html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
             jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
-        }).save();
+        }).outputPdf('blob');
+        window.saveFile(blob, `${String(inv.number || 'Invoice').replace(/[\\/:*?"<>|]+/g, '-')}.pdf`);
     } finally { wrap.remove(); }
 }
 
