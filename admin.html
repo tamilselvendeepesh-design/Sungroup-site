@@ -248,7 +248,7 @@
             .ts-table tfoot td:first-child { text-align: left !important; }
         }
     </style>
-    <link rel="stylesheet" href="admin-app.css?v=20261216">
+    <link rel="stylesheet" href="admin-app.css?v=20261217">
 </head>
 <body>
 
@@ -300,7 +300,7 @@
     </div>
 
     <main class="viewport" id="viewport">
-        <div class="page-title"><h1 id="page-title">Dashboard</h1><p id="page-sub">Overview of live projects and staff.</p></div>
+        <div class="page-title"><h1 id="page-title">Home</h1><p id="page-sub">What needs doing today, and how projects are going.</p></div>
         <div class="page-body">
         <div id="tab-dash" class="tab-content">
             <div class="stats-grid">
@@ -704,6 +704,8 @@
         let projCache = {}, manCache = [], eqCache = [], attCache = [], repCache = [];
         let finCache = {}; // manpower doc id -> FIN No (kept in the admin-only "manpower_private" collection)
         let detailId = null;
+        // Read-only view of the loaded data for admin-app.js (home page list and search).
+        window.adminData = () => ({ projects: projCache, staff: manCache, attendance: attCache, reports: repCache });
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const localDate = (d = new Date()) => { const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
         // Batch attendance date: today by default, any past day allowed.
@@ -1682,17 +1684,17 @@
             const b = btn || (window.event && window.event.currentTarget);
             if (b && b.classList) b.classList.add('active');
             const titles = {
-                dash: ['Dashboard', 'Overview of live projects and staff.'],
-                projects: ['Projects', 'Create and edit projects, and choose what shows on the website.'],
-                reports: ['Project Reports', 'Daily work completion across all projects.'],
-                detail: ['Project Details', 'Blocks, work items, supervisor access and daily reports.'],
+                dash: ['Home', 'What needs doing today, and how projects are going.'],
+                projects: ['Projects', 'Select a project to open it.'],
+                reports: ['Project Reports', 'What each supervisor sent in for the day.'],
+                detail: ['Project Details', 'Daily reports, work items and who has access.'],
                 supervisors: ['Supervisors', 'Logins for the supervisor page, and which projects each supervisor can report on.'],
-                manpower: ['Manpower Hub', 'Staff, assignments and batch attendance.'],
+                manpower: ['Manpower Hub', 'Your staff list. Select a name to edit it.'],
                 equipment: ['Equipment', 'Assets and where they are deployed.'],
-                attendance: ['Attendance', 'Attendance logs and PDF export.'],
+                attendance: ['Attendance', 'Daily time sheet. Select a person to change their times.'],
                 logs: ['Report Logs', 'Every edit and deletion of a daily report: who, when, what changed and why.'],
                 leads: ['Inquiries', 'Messages from the website contact and careers forms.'],
-                invoices: ['Invoices', 'Tax and proforma invoices for Sun Group Engineering, Jaya Hitech Engineering and Sky Land Marine.']
+                invoices: ['Invoices', 'Make an invoice for any of the three companies.']
             };
             const [t, s] = titles[id] || ['', ''];
             document.getElementById('page-title').innerText = t;
@@ -2018,7 +2020,7 @@
         });
     </script>
     <script type="module" src="invoice.js?v=20261216"></script>
-    <script type="module" src="admin-app.js?v=20261216"></script>
+    <script type="module" src="admin-app.js?v=20261217"></script>
     <script>
         // Phones: label every table cell with its column name so rows can show as cards (CSS: table.stack).
         // The paper-style time sheet and the item editor keep their table layout.
