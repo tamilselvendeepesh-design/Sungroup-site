@@ -402,12 +402,13 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { openDb, projectAttendance, forget } from "../db.js?v=1";
+        import { doc, getDoc, setDoc, deleteDoc, addDoc, collection, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyCkND2Ip7G09rELaU-S9c0LXk1ffrFSc4g", authDomain: "sungroup-crm.firebaseapp.com", projectId: "sungroup-crm" };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db = openDb(app);
 
         // ---------- helpers ----------
         const $ = id => document.getElementById(id);
@@ -490,7 +491,7 @@
             }
             finally { $('login-btn').disabled = false; }
         };
-        $('logout-btn').onclick = () => signOut(auth);
+        $('logout-btn').onclick = async () => { await signOut(auth); await forget(db); location.reload(); };
 
         // ---------- choose / change password ----------
         function openPw(forced) {
@@ -703,15 +704,14 @@
         const fmtHrs = n => (Math.round((Number(n) || 0) * 10) / 10).toLocaleString('en-SG', { maximumFractionDigits: 1 });
 
         // Report history uses all attendance at the open project (man-hours).
-        let projAtt = [], projAttUnsub = null;
-        function stopAttendance() { if (projAttUnsub) { projAttUnsub(); projAttUnsub = null; } }
+        let projAtt = [], projAttRun = 0;
+        function stopAttendance() { projAttRun++; }
         function startAttendance() {
             stopAttendance();
             const p = projects[currentId]; if (!p) return;
             projAtt = [];
-            projAttUnsub = onSnapshot(query(collection(db, 'attendance_logs'), where('project', '==', p.name)), snap => {
-                projAtt = snap.docs.map(d => d.data()); renderHistory();
-            }, () => { projAtt = []; renderHistory(); });
+            const run = projAttRun;
+            projectAttendance(db, p.name).then(docs => docs.map(d => d.data()), () => []).then(list => { if (run === projAttRun) { projAtt = list; renderHistory(); } });
         }
 
         // Attendance screen state
