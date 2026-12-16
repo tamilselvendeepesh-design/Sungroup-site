@@ -205,20 +205,21 @@ form('equipment', 'eqName', 'Add equipment', 'editEq', 'saveEquipment', 'eqName'
 form('supervisors', 'sUser', 'Add supervisor login', null, null, 'sUser', '');
 
 // ---------- search boxes ----------
-function search(bodyId, placeholder, noun) {
+function search(bodyId, placeholder, noun, skip = () => false) {
     const body = $(bodyId), table = body.closest('table');
     const box = make('div', 'app-find', `<input type="search" placeholder="${placeholder}" aria-label="${placeholder}"><span class="muted"></span>`);
     table.before(box);
     const input = box.querySelector('input'), count = box.querySelector('span');
     const run = () => {
         const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
-        [...body.rows].forEach(r => { const t = r.textContent.toLowerCase(), hit = words.every(w => t.includes(w)); if (r.hidden === hit) r.hidden = !hit; if (hit) n++; });
+        [...body.rows].forEach(r => { const t = r.textContent.toLowerCase(), hit = !skip(r) && words.every(w => t.includes(w)); if (r.hidden === hit) r.hidden = !hit; if (hit) n++; });
         count.textContent = `${n} ${noun}`;
     };
-    input.oninput = run; new MutationObserver(run).observe(body, { childList: true }); run();
+    input.oninput = run; LITE.addEventListener('change', run); new MutationObserver(run).observe(body, { childList: true }); run();
 }
 search('manTableBody', 'Search staff', 'staff');
-search('projTableBody', 'Search projects', 'projects');
+// Phones list only projects that are still going.
+search('projTableBody', 'Search projects', 'projects', r => lite() && (r.cells[2]?.textContent || '').trim().startsWith('Completed'));
 search('attendTableBody', 'Search name, project or date', 'records');
 
 // ---------- menu in groups ----------
