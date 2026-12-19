@@ -76,30 +76,30 @@
                         <div class="form-row">
                             <div class="field">
                                 <label for="cName">Full name</label>
-                                <input type="text" id="cName" autocomplete="name" placeholder="Full name" required>
+                                <input type="text" id="cName" maxlength="100" autocomplete="name" placeholder="Full name" required>
                             </div>
                             <div class="field">
                                 <label for="cCompany">Company <span class="opt">(optional)</span></label>
-                                <input type="text" id="cCompany" autocomplete="organization" placeholder="Company name">
+                                <input type="text" id="cCompany" maxlength="120" autocomplete="organization" placeholder="Company name">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="field">
                                 <label for="cEmail">Email address</label>
-                                <input type="email" id="cEmail" autocomplete="email" placeholder="email@company.com" required>
+                                <input type="email" id="cEmail" maxlength="150" autocomplete="email" placeholder="email@company.com" required>
                             </div>
                             <div class="field">
                                 <label for="cPhone">Phone number</label>
-                                <input type="tel" id="cPhone" autocomplete="tel" placeholder="+65 XXXX XXXX" required>
+                                <input type="tel" id="cPhone" maxlength="40" autocomplete="tel" placeholder="+65 XXXX XXXX" required>
                             </div>
                         </div>
                         <div class="field">
                             <label for="cSub">Subject</label>
-                            <input type="text" id="cSub" placeholder="How can we help?" required>
+                            <input type="text" id="cSub" maxlength="150" placeholder="How can we help?" required>
                         </div>
                         <div class="field">
                             <label for="cMsg">Message</label>
-                            <textarea id="cMsg" rows="5" placeholder="Briefly describe your requirements (vessel, scope, timeline)…" required></textarea>
+                            <textarea id="cMsg" maxlength="4000" rows="5" placeholder="Briefly describe your requirements (vessel, scope, timeline)…" required></textarea>
                         </div>
                         <button type="submit" class="btn btn-blue btn-block" id="submitBtn">Send Message <i class="fas fa-paper-plane"></i></button>
                         <div class="form-error" id="form-error" role="alert">Could not send your message. Please check your internet connection or call us on +65 6250 8450 / +65 9185 4358.</div>
@@ -149,42 +149,10 @@
     <script src="site.js?v=20261201"></script>
     <script src="motion.js?v=20261216"></script>
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-
-        const app = initializeApp({
-            apiKey: "AIzaSyCkND2Ip7G09rELaU-S9c0LXk1ffrFSc4g",
-            authDomain: "sungroup-crm.firebaseapp.com",
-            projectId: "sungroup-crm",
-            storageBucket: "sungroup-crm.firebasestorage.app",
-            messagingSenderId: "982155471354",
-            appId: "1:982155471354:web:c4b61192d247c9739edc43"
-        });
-        const db = getFirestore(app);
-
-        document.getElementById('contactForm').onsubmit = async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitBtn'), err = document.getElementById('form-error');
-            btn.disabled = true; btn.innerHTML = 'Sending… <i class="fas fa-spinner fa-spin"></i>'; err.style.display = 'none';
-            try {
-                await addDoc(collection(db, "leads"), {
-                    type: "General Inquiry",
-                    name: document.getElementById('cName').value,
-                    email: document.getElementById('cEmail').value,
-                    company: document.getElementById('cCompany').value,
-                    subject: document.getElementById('cSub').value,
-                    message: "Phone: " + document.getElementById('cPhone').value + " | Message: " + document.getElementById('cMsg').value,
-                    date: new Date().toLocaleDateString(),
-                    timestamp: new Date().toISOString()
-                });
-                document.getElementById('contactForm').style.display = 'none';
-                document.getElementById('sent-status').style.display = 'block';
-            } catch (error) {
-                console.error("Submission error: ", error);
-                err.style.display = 'block';
-                btn.disabled = false; btn.innerHTML = 'Send Message <i class="fas fa-paper-plane"></i>';
-            }
-        };
+        import { setupForm } from "./forms.js?v=1";
+        setupForm({ form: 'contactForm', done: 'sent-status', read: v => ({
+            type: 'General Inquiry', name: v('cName'), email: v('cEmail'), phone: v('cPhone'), company: v('cCompany'), subject: v('cSub'), message: v('cMsg')
+        }) });
     </script>
 </body>
 </html>

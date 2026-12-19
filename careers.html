@@ -80,11 +80,11 @@
                         <p class="muted">All fields are required.</p>
                         <div class="field">
                             <label for="name">Full name</label>
-                            <input type="text" id="name" autocomplete="name" placeholder="Your full name" required>
+                            <input type="text" id="name" maxlength="100" autocomplete="name" placeholder="Your full name" required>
                         </div>
                         <div class="field">
                             <label for="email">Email address</label>
-                            <input type="email" id="email" autocomplete="email" placeholder="email@example.com" required>
+                            <input type="email" id="email" maxlength="150" autocomplete="email" placeholder="email@example.com" required>
                         </div>
                         <div class="field">
                             <label for="role">Position applied for</label>
@@ -99,7 +99,7 @@
                         </div>
                         <div class="field">
                             <label for="resume">Resume link (Google Drive / Dropbox)</label>
-                            <input type="url" id="resume" placeholder="https://drive.google.com/..." required>
+                            <input type="url" id="resume" maxlength="1000" placeholder="https://drive.google.com/..." required>
                             <small>Make sure link sharing is set to "Anyone with the link".</small>
                         </div>
                         <button type="submit" class="btn btn-blue btn-block" id="submitBtn">Submit Application <i class="fas fa-paper-plane"></i></button>
@@ -150,40 +150,10 @@
     <script src="site.js?v=20261201"></script>
     <script src="motion.js?v=20261216"></script>
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-
-        const app = initializeApp({
-            apiKey: "AIzaSyCkND2Ip7G09rELaU-S9c0LXk1ffrFSc4g",
-            authDomain: "sungroup-crm.firebaseapp.com",
-            projectId: "sungroup-crm",
-            storageBucket: "sungroup-crm.firebasestorage.app",
-            messagingSenderId: "982155471354",
-            appId: "1:982155471354:web:c4b61192d247c9739edc43"
-        });
-        const db = getFirestore(app);
-
-        document.getElementById('careerForm').onsubmit = async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitBtn'), err = document.getElementById('form-error');
-            btn.disabled = true; btn.innerHTML = 'Sending… <i class="fas fa-spinner fa-spin"></i>'; err.style.display = 'none';
-            try {
-                await addDoc(collection(db, "leads"), {
-                    type: "Job Application",
-                    name: document.getElementById('name').value,
-                    email: document.getElementById('email').value,
-                    message: "Applied for: " + document.getElementById('role').value + " | Resume: " + document.getElementById('resume').value,
-                    date: new Date().toLocaleDateString(),
-                    timestamp: new Date().toISOString()
-                });
-                document.getElementById('careerForm').style.display = 'none';
-                document.getElementById('success-status').style.display = 'block';
-            } catch (error) {
-                console.error("Submission error: ", error);
-                err.style.display = 'block';
-                btn.disabled = false; btn.innerHTML = 'Submit Application <i class="fas fa-paper-plane"></i>';
-            }
-        };
+        import { setupForm } from "./forms.js?v=1";
+        setupForm({ form: 'careerForm', done: 'success-status', read: v => ({
+            type: 'Job Application', name: v('name'), email: v('email'), subject: v('role'), message: 'Applied for: ' + v('role') + ' | Resume: ' + v('resume')
+        }) });
     </script>
 </body>
 </html>

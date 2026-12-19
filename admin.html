@@ -643,7 +643,7 @@
         </div>
 
         <div id="tab-leads" class="tab-content hidden">
-            <div class="card"><table><thead><tr><th>Date</th><th>Name</th><th>Message</th><th>Actions</th></tr></thead><tbody id="leadTableBody"></tbody></table></div>
+            <div class="card"><table><thead><tr><th>Date</th><th>From</th><th>Message</th><th>Actions</th></tr></thead><tbody id="leadTableBody"></tbody></table></div>
         </div>
         </div>
     </main>
@@ -903,8 +903,9 @@
             refreshOldAttendance = () => loadOld(true);
 
             onSnapshot(collection(db, "leads"), snap => {
-                const b = document.getElementById('leadTableBody'); b.innerHTML = '';
-                snap.forEach(d => { const l = d.data(); b.innerHTML += `<tr><td>${l.date}</td><td>${l.name}</td><td>${l.message}</td><td><button onclick="window.kill('leads','${d.id}')" class="btn-del">X</button></td></tr>`; });
+                // Anyone can type into the website forms, so everything here must go through esc().
+                const list = snap.docs.map(d => ({ ...d.data(), _id: d.id })).sort((x, y) => String(y.timestamp || '').localeCompare(String(x.timestamp || '')));
+                document.getElementById('leadTableBody').innerHTML = list.map(l => `<tr><td>${esc(l.date)}</td><td>${[l.name, l.company, l.email, l.phone].filter(Boolean).map(esc).join('<br>')}</td><td style="white-space:pre-wrap; overflow-wrap:anywhere;">${l.subject && l.type !== 'Job Application' ? '<b>' + esc(l.subject) + '</b>\n' : ''}${esc(l.message)}</td><td><button data-id="${esc(l._id)}" onclick="window.kill('leads', this.dataset.id)" class="btn-del">X</button></td></tr>`).join('');
             });
         }
 
