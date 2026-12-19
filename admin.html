@@ -1889,8 +1889,10 @@
             return t;
         }
         const stageLine = e => STAGES.filter(st => stageQty(e, st.key) > 0).map(st => `${st.label} ${fmtQty(stageQty(e, st.key))}`).join(' · ');
+        // TEMPORARY: quantities may go over the item total. Set to true to turn the limit back on.
+        const LIMIT_TO_TOTAL = false;
         function stageProblem(i, x) {
-            if (x.fitup > i.qty) return `${i.code}. ${i.name}: fit-up (${fmtQty(x.fitup)}) is more than the total ${fmtQty(i.qty)} ${i.uom}.`;
+            if (LIMIT_TO_TOTAL && x.fitup > i.qty) return `${i.code}. ${i.name}: fit-up (${fmtQty(x.fitup)}) is more than the total ${fmtQty(i.qty)} ${i.uom}.`;
             if (x.weld > x.fitup) return `${i.code}. ${i.name}: full weld (${fmtQty(x.weld)}) is more than fit-up done (${fmtQty(x.fitup)}).`;
             if (x.insp > x.weld) return `${i.code}. ${i.name}: inspection (${fmtQty(x.insp)}) is more than full weld done (${fmtQty(x.weld)}).`;
             return null;
