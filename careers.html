@@ -99,7 +99,7 @@
                         </div>
                         <div class="field">
                             <label for="resume">Resume link (Google Drive / Dropbox)</label>
-                            <input type="url" id="resume" maxlength="1000" placeholder="https://drive.google.com/..." required>
+                            <input type="url" id="resume" pattern="https?://[^\/]+/.+" title="Paste the full link to your resume file, for example https://drive.google.com/file/d/..." maxlength="1000" placeholder="https://drive.google.com/..." required>
                             <small>Make sure link sharing is set to "Anyone with the link".</small>
                         </div>
                         <button type="submit" class="btn btn-blue btn-block" id="submitBtn">Submit Application <i class="fas fa-paper-plane"></i></button>
@@ -150,7 +150,7 @@
     <script src="site.js?v=20261201"></script>
     <script src="motion.js?v=20261216"></script>
     <script type="module">
-        import { setupForm } from "./forms.js?v=1";
+        import { setupForm } from "./forms.js?v=2";
         setupForm({ form: 'careerForm', done: 'success-status', read: v => ({
             type: 'Job Application', name: v('name'), email: v('email'), subject: v('role'), message: 'Applied for: ' + v('role') + ' | Resume: ' + v('resume')
         }) });

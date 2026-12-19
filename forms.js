@@ -2,7 +2,8 @@
 // Nothing is asked of real visitors. Robots are put off by:
 //   1. a hidden field that people never see but robots fill in,
 //   2. a minimum time on the form,
-//   3. a small calculation the visitor's device does in the background while they type. The database
+//   3. simple checks on the text (see leadOk in the database rules, which repeats them),
+//   4. a small calculation the visitor's device does in the background while they type. The database
 //      rules check the answer and accept each one only once, so messages can't be fired in bulk.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
@@ -42,9 +43,17 @@ export function setupForm({ form, done, read }) {
     const prepare = () => proof || (proof = solve());
     form.addEventListener('focusin', prepare, { once: true });
 
+    const message = form.querySelector('textarea');
+    if (message) message.addEventListener('input', () => message.setCustomValidity(''));
+
     form.onsubmit = async e => {
         e.preventDefault();
         if (btn.disabled) return;
+        if (message && !message.value.trim().includes(' ')) {
+            message.setCustomValidity('Please write a few words about what you need.');
+            message.reportValidity();
+            return;
+        }
         btn.disabled = true; btn.innerHTML = 'Sending… <i class="fas fa-spinner fa-spin"></i>'; err.style.display = 'none';
         try {
             if (trap.querySelector('input').value) throw new Error('hidden field was filled in');

@@ -149,7 +149,7 @@
     <script src="site.js?v=20261201"></script>
     <script src="motion.js?v=20261216"></script>
     <script type="module">
-        import { setupForm } from "./forms.js?v=1";
+        import { setupForm } from "./forms.js?v=2";
         setupForm({ form: 'contactForm', done: 'sent-status', read: v => ({
             type: 'General Inquiry', name: v('cName'), email: v('cEmail'), phone: v('cPhone'), company: v('cCompany'), subject: v('cSub'), message: v('cMsg')
         }) });
